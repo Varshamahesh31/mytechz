@@ -1,7 +1,7 @@
 'use client'
 
 import { Suspense, useEffect, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/browser'
 
 // This page is now a FALLBACK only. The primary role-assignment and redirect
@@ -23,7 +23,6 @@ function Spinner({ text }) {
 function AuthCompleteInner() {
   const supabase = createClient()
   const router = useRouter()
-  const searchParams = useSearchParams()
   const [status, setStatus] = useState('Setting up your account...')
 
   useEffect(() => {

@@ -1,12 +1,12 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 import {
   formatSalary, formatLocation, formatExperience, formatPostedAgo,
-  formatDeadline, jobTypeLabel, workModeLabel, jobUrl, companyInitials,
+  formatDeadline, jobTypeLabel, workModeLabel, jobUrl,
 } from '@/lib/jobs/format'
 import { useSaveToggle } from '@/lib/hooks/useSaveToggle'
+import CompanyLogo from './CompanyLogo'
 
 const ICON = {
   bookmark: (filled) => (
@@ -69,8 +69,6 @@ export default function JobCard({
   onEdit,
   onClose,
 }) {
-  const [logoErrored, setLogoErrored] = useState(false)
-
   // Hooks must run unconditionally, so this is called even for variants
   // (admin/recruiter/mini) that never render the button below.
   const { saved, pending: savePending, error: saveError, toggle: toggleSave } = useSaveToggle({
@@ -108,7 +106,6 @@ export default function JobCard({
 
   const padding = isMini ? 'p-3' : isCompact ? 'p-4' : 'p-6 sm:p-7'
   const radius  = isMini ? 'rounded-xl' : 'rounded-2xl'
-  const showLogoImage = compLogo && !logoErrored
 
   return (
     <article
@@ -122,24 +119,12 @@ export default function JobCard({
       {/* shimmer/gradient layers handled in CSS via ::before/::after */}
 
       {/* Top: logo + title + bookmark */}
-      <header className="relative z-[2] flex items-start gap-3.5">
-        <div className={[
-          'shrink-0 rounded-xl overflow-hidden flex items-center justify-center font-bold',
-          isMini ? 'w-9 h-9 text-sm' : isCompact ? 'w-11 h-11 text-base' : 'w-12 h-12 sm:w-14 sm:h-14 text-lg',
-          showLogoImage
-            ? 'bg-white ring-1 ring-slate-200/80'
-            : 'bg-linear-to-br from-blue-100 to-indigo-100 text-blue-700 ring-1 ring-white/60',
-        ].join(' ')}>
-          {showLogoImage
-            ? /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                src={compLogo}
-                alt={compName}
-                className="w-full h-full object-contain p-1.5"
-                onError={() => setLogoErrored(true)}
-              />
-            : <span aria-hidden="true">{companyInitials(compName)}</span>}
-        </div>
+      <header className="relative z-2 flex items-start gap-3.5">
+        <CompanyLogo
+          logoUrl={compLogo}
+          name={compName}
+          size={isMini ? 'mini' : isCompact ? 'compact' : 'default'}
+        />
 
         <div className="min-w-0 flex-1">
           <Link
@@ -195,7 +180,7 @@ export default function JobCard({
 
       {/* Status badges — own row so they never squeeze the title/company column above */}
       {!isMini && (job.status === 'pending_approval' || job.status === 'closed' || isFeatured || (isNew && deadline?.expired !== true)) && (
-        <div className="relative z-[2] flex flex-wrap items-center gap-1.5">
+        <div className="relative z-2 flex flex-wrap items-center gap-1.5">
           {job.status === 'pending_approval' && (
             variant === 'recruiter'
               ? <Link href={`/recruiter/preview/${job.id}`} className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition" title="Click to preview — awaiting admin approval">
@@ -221,7 +206,7 @@ export default function JobCard({
 
       {/* Meta row */}
       {!isMini && (
-        <div className="relative z-[2] flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="relative z-2 flex flex-wrap items-center gap-x-4 gap-y-2">
           <MetaPill icon={ICON.briefcase}>{jobTypeLabel(job.job_type)}</MetaPill>
           <MetaPill icon={ICON.home}>{workModeLabel(job.work_mode)}</MetaPill>
           <MetaPill icon={ICON.clock}>{exp}</MetaPill>
@@ -233,11 +218,11 @@ export default function JobCard({
 
       {/* Per-category extras (e.g. stipend, exam date) */}
       {!isMini && cardExtras && (
-        <div className="relative z-[2]">{cardExtras}</div>
+        <div className="relative z-2">{cardExtras}</div>
       )}
 
       {/* Bottom: salary + deadline + match */}
-      <div className="relative z-[2] flex flex-wrap items-center justify-between gap-2">
+      <div className="relative z-2 flex flex-wrap items-center justify-between gap-2">
         {salary ? (
           <div className={['font-semibold text-slate-900', isMini ? 'text-xs' : 'text-sm'].join(' ')}>{salary}</div>
         ) : <div />}
@@ -256,7 +241,7 @@ export default function JobCard({
 
       {/* Actions */}
       {!isMini && (
-        <div className="relative z-[2] mt-auto pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+        <div className="relative z-2 mt-auto pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {variant === 'admin' ? (
               <>

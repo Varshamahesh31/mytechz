@@ -20,7 +20,7 @@ export async function GET(request) {
 
   if (error) return NextResponse.json({ error: error.message })
 
-  const { error: delErr } = await admin
+  await admin
     .from('user_profiles')
     .delete()
     .eq('email', email)

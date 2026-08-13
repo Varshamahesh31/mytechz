@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import nodemailer from 'nodemailer'
+import { sendEmail } from '@/lib/email/send'
 
 export async function POST(request) {
   try {
@@ -14,36 +14,11 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Invalid email address' }, { status: 400 })
     }
 
-    const {
-      SMTP_HOST,
-      SMTP_PORT,
-      SMTP_USER,
-      SMTP_PASS,
-      SMTP_FROM,
-      CONTACT_TO_EMAIL,
-    } = process.env
-
-    if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
-      return NextResponse.json(
-        { error: 'Mail service is not configured on the server' },
-        { status: 500 }
-      )
-    }
-
-    const transporter = nodemailer.createTransport({
-      host: SMTP_HOST,
-      port: Number(SMTP_PORT || 587),
-      secure: Number(SMTP_PORT) === 465,
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
-    })
-
-    const to = CONTACT_TO_EMAIL || SMTP_USER
-    const from = SMTP_FROM || `MyTechZ Contact <${SMTP_USER}>`
+    const to = process.env.CONTACT_TO_EMAIL || process.env.SMTP_USER
 
     const safe = (s) => String(s).replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]))
 
-    await transporter.sendMail({
-      from,
+    await sendEmail({
       to,
       replyTo: email,
       subject: `[MyTechZ Contact] ${subject}`,
@@ -63,6 +38,9 @@ export async function POST(request) {
     return NextResponse.json({ ok: true })
   } catch (err) {
     console.error('contact route error:', err)
-    return NextResponse.json({ error: 'Failed to send message' }, { status: 500 })
+    const message = err.message === 'Mail service is not configured on the server'
+      ? err.message
+      : 'Failed to send message'
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }

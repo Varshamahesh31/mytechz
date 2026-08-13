@@ -16,7 +16,7 @@ export default function FeaturedJobs() {
         const res = await api.get('/jobs/public')
         const results = res.data?.results || res.data || []
         setJobs(results.slice(0, 6))
-      } catch (err) {
+      } catch {
         setError('Could not load jobs right now')
       } finally {
         setLoading(false)

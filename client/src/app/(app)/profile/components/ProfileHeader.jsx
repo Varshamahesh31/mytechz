@@ -1,13 +1,13 @@
-import { initialsFrom } from '../lib/format'
+import Avatar from '@/components/ui/Avatar'
 
 /**
  * Identity banner at the top of the profile — avatar, name, headline, role.
  * Server component: it renders from data the page already fetched, so it adds
- * no client JS and no extra round trip.
+ * no client JS and no extra round trip (Avatar itself is a small client
+ * component for the broken-image fallback, which Next.js renders fine here).
  */
 export default function ProfileHeader({ profile, email, avatar }) {
   const displayName = profile?.full_name?.trim() || email || 'Your Profile'
-  const initials = initialsFrom(profile?.full_name || email)
 
   const memberSince = profile?.created_at
     ? new Date(profile.created_at).toLocaleDateString('en-IN', {
@@ -18,19 +18,7 @@ export default function ProfileHeader({ profile, email, avatar }) {
 
   return (
     <header className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
-      <div className="w-16 h-16 rounded-full bg-linear-to-br from-blue-500 to-indigo-600 text-white text-xl font-bold flex items-center justify-center shrink-0 overflow-hidden ring-2 ring-white shadow">
-        {avatar ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={avatar}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <span aria-hidden="true">{initials}</span>
-        )}
-      </div>
+      <Avatar src={avatar} name={profile?.full_name || email} size="lg" className="ring-2 ring-white shadow" />
 
       <div className="flex-1 min-w-0">
         <h1 className="text-lg font-bold text-gray-900 truncate">{displayName}</h1>

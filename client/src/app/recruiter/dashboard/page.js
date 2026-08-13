@@ -200,15 +200,18 @@ function VerificationBadge({ status }) {
 }
 
 function StatCard({ label, value, color }) {
-  const colorMap = {
-    blue:   'bg-blue-50 text-blue-600',
-    green:  'bg-green-50 text-green-600',
-    amber:  'bg-amber-50 text-amber-600',
-    purple: 'bg-purple-50 text-purple-600',
+  const dotColorMap = {
+    blue:   'bg-blue-500',
+    green:  'bg-green-500',
+    amber:  'bg-amber-500',
+    purple: 'bg-purple-500',
   }
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-5">
-      <p className="text-xs uppercase tracking-wider text-gray-400 font-semibold">{label}</p>
+      <div className="flex items-center gap-1.5">
+        <span className={`w-1.5 h-1.5 rounded-full ${dotColorMap[color] || 'bg-gray-400'}`} />
+        <p className="text-xs uppercase tracking-wider text-gray-400 font-semibold">{label}</p>
+      </div>
       <p className="mt-2 text-3xl font-bold text-gray-900 tabular-nums">{value}</p>
     </div>
   )

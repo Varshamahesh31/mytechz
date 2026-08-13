@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import ChatJobCard from './ChatJobCard'
 
 const ICON = {
@@ -226,16 +226,16 @@ export default function FloatingAIChat() {
     try { recognition.start() } catch { setVoiceHint('Voice already running.') }
   }
 
-  function stopListening() {
+  const stopListening = useCallback(() => {
     try { recognitionRef.current?.stop?.() } catch {}
     try { recognitionRef.current?.abort?.() } catch {}
     recognitionRef.current = null
     clearListenTimer()
     setListening(false)
-  }
+  }, [])
 
-  useEffect(() => { if (!open && listening) stopListening() }, [open, listening])
-  useEffect(() => () => stopListening(), [])
+  useEffect(() => { if (!open && listening) stopListening() }, [open, listening, stopListening])
+  useEffect(() => () => stopListening(), [stopListening])
 
   return (
     <>

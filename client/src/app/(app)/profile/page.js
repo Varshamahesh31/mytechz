@@ -38,10 +38,11 @@ export default async function ProfilePage() {
     console.error('[profile] failed to load user_profiles row:', profileError)
   }
 
+  // A custom upload (profile.avatar_url) wins over the OAuth-provider photo.
   const avatar =
+    profile?.avatar_url ||
     user.user_metadata?.avatar_url ||
     user.user_metadata?.picture ||
-    profile?.avatar_url ||
     null
 
   return (

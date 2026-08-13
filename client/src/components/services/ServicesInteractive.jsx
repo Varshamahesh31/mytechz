@@ -277,8 +277,6 @@ const FAQS = [
   { q: 'How do I reach hiring partners as a recruiter?', a: 'Sign up as a recruiter, complete quick verification, and post roles that reach pre-screened, AI-ranked candidates within minutes.' },
 ]
 
-const SITE = 'https://mytechz.com'
-
 export function ServicesFaqAccordion() {
   const [open, setOpen] = useState(0)
 

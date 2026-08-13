@@ -126,15 +126,19 @@ function DeleteAccountDialog({ onClose, router }) {
 
         {error && <Alert tone="error" className="mt-4">{error}</Alert>}
 
-        <label className="block mt-4 text-xs font-medium text-gray-700">
+        <label htmlFor="delete-account-confirm" className="block mt-4 text-xs font-medium text-gray-700">
           Type <span className="font-mono font-bold">DELETE</span> to confirm
         </label>
         <input
+          id="delete-account-confirm"
           type="text"
           value={confirmText}
           onChange={(e) => setConfirmText(e.target.value)}
           disabled={deleting}
           className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:opacity-50"
+          // Intentional: this is a user-triggered confirmation dialog (not autofocus on
+          // page load), and WAI-ARIA's dialog pattern recommends moving focus into the
+          // dialog when it opens. autoFocus here is the accessible choice, not a violation.
           autoFocus
         />
 

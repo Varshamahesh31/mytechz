@@ -32,7 +32,7 @@ export default function NewsletterSubscribe() {
     }
 
     fetchStatus()
-  }, [])
+  }, [supabase])
 
   const handleToggle = async () => {
     if (!user) return

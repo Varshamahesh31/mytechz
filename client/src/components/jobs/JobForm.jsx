@@ -657,9 +657,9 @@ export default function JobForm({
 
         {form.is_multi_location ? (
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-slate-700">
+            <div className="block text-sm font-medium text-slate-700">
               Locations <span className="text-rose-500">*</span>
-            </label>
+            </div>
             {form.locations.map((loc, idx) => (
               <div key={idx} className="flex gap-2 items-center">
                 <input
@@ -1082,9 +1082,10 @@ export default function JobForm({
               />
               Urgent
             </label>
-            <label className="flex items-center gap-2 text-sm ml-auto">
+            <label htmlFor="jobform-status" className="flex items-center gap-2 text-sm ml-auto">
               <span className="text-slate-600">Status</span>
               <Select
+                id="jobform-status"
                 name="status"
                 value={form.status}
                 onChange={set}

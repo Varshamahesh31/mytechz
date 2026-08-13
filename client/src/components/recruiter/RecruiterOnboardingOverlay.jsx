@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useState, useRef, useEffect } from 'react'
+import { useActionState, useState, useRef, useEffect, useMemo } from 'react'
 import { saveCompanyProfile } from '@/app/recruiter/onboarding/actions'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
@@ -68,7 +68,7 @@ export default function RecruiterOnboardingOverlay({ initial, userName, userPhon
   const scrollRef = useRef(null)
 
   const v = state?.values || initial || {}
-  const fe = state?.fieldErrors || {}
+  const fe = useMemo(() => state?.fieldErrors || {}, [state?.fieldErrors])
   const errors = { ...localErrors, ...fe }
 
   // When server returns field errors, jump to the first step that has one.

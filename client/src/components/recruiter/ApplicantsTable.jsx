@@ -129,7 +129,7 @@ export default function ApplicantsTable() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <div className="flex-shrink-0">
+        <div className="shrink-0">
           <select
             value={filterJob}
             onChange={(e) => setFilterJob(e.target.value)}
@@ -173,8 +173,15 @@ export default function ApplicantsTable() {
                   <tr key={app.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
-                        <div className="flex-shrink-0 h-10 w-10">
-                          <img className="h-10 w-10 rounded-full border border-slate-200" src={app.avatarUrl} alt="" />
+                        <div className="shrink-0 h-10 w-10">
+                          <Image
+                            className="h-10 w-10 rounded-full border border-slate-200"
+                            src={app.avatarUrl}
+                            alt={app.candidateName}
+                            width={40}
+                            height={40}
+                            unoptimized
+                          />
                         </div>
                         <div className="ml-4">
                           <div className="text-sm font-medium text-slate-900">{app.candidateName}</div>

@@ -57,6 +57,9 @@ export default function FileUpload({ onFileSelected, onError, accept = '.pdf,.do
 
   return (
     <div
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-label="Upload resume file"
       className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer ${
         dragActive
           ? 'border-blue-400 bg-blue-50'
@@ -69,6 +72,12 @@ export default function FileUpload({ onFileSelected, onError, accept = '.pdf,.do
       onDragOver={handleDrag}
       onDrop={handleDrop}
       onClick={() => !disabled && inputRef.current?.click()}
+      onKeyDown={(e) => {
+        if (!disabled && e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault()
+          inputRef.current?.click()
+        }
+      }}
     >
       <input
         ref={inputRef}

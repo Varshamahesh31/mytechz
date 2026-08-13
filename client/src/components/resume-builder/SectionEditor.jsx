@@ -64,7 +64,7 @@ function SummaryEditor({ data = '', onChange, resumeId }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <label className="text-xs font-medium text-slate-600">Professional Summary</label>
+        <label htmlFor="resume-summary" className="text-xs font-medium text-slate-600">Professional Summary</label>
         <AIAssistButton
           sectionType="summary"
           content={data}
@@ -73,6 +73,7 @@ function SummaryEditor({ data = '', onChange, resumeId }) {
         />
       </div>
       <textarea
+        id="resume-summary"
         value={data || ''}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Brief 2-3 sentence professional summary..."
@@ -144,7 +145,7 @@ function ExperienceEditor({ data = [], onChange, resumeId }) {
             <FieldInput label="End Date" value={exp.endDate} onChange={(v) => update(idx, 'endDate', v)} placeholder="Present" />
           </div>
           <div>
-            <label className="text-xs font-medium text-slate-600 mb-1 block">Bullet Points</label>
+            <div className="text-xs font-medium text-slate-600 mb-1 block">Bullet Points</div>
             {(exp.bullets || []).map((bullet, bIdx) => (
               <div key={bIdx} className="flex items-start gap-2 mb-2">
                 <span className="text-slate-400 mt-2 text-xs">•</span>
@@ -264,7 +265,7 @@ function SkillsEditor({ data = [], onChange, resumeId }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <label className="text-xs font-medium text-slate-600">Skills</label>
+        <div className="text-xs font-medium text-slate-600">Skills</div>
         <AIAssistButton
           sectionType="skills"
           content={data}
@@ -383,8 +384,9 @@ function ProjectsEditor({ data = [], onChange }) {
           </div>
           <FieldInput label="Name" value={proj.name} onChange={(v) => update(idx, 'name', v)} placeholder="E-commerce Platform" />
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Description</label>
+            <label htmlFor={`resume-project-desc-${idx}`} className="block text-xs font-medium text-slate-600 mb-1">Description</label>
             <textarea
+              id={`resume-project-desc-${idx}`}
               value={proj.description || ''}
               onChange={(e) => update(idx, 'description', e.target.value)}
               placeholder="Brief description of the project..."

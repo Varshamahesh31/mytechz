@@ -14,6 +14,7 @@ const SETTINGS_DEFAULTS = {
   notify_job_alerts: true, notify_application_updates: true, notify_saved_job_reminders: true,
   notify_profile_reminders: true, notify_product_updates: false,
   email_notifications_enabled: true, in_app_notifications_enabled: true,
+  notify_frequency: 'instant',
 }
 
 export default async function SettingsPage() {
@@ -34,7 +35,8 @@ export default async function SettingsPage() {
       .maybeSingle(),
   ])
 
-  const avatar = user.user_metadata?.avatar_url || user.user_metadata?.picture || profile?.avatar_url || null
+  // A custom upload (profile.avatar_url) wins over the OAuth-provider photo.
+  const avatar = profile?.avatar_url || user.user_metadata?.avatar_url || user.user_metadata?.picture || null
 
   return (
     <SettingsPageClient

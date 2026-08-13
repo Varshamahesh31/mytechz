@@ -15,6 +15,7 @@ export default function AppShell({
   navItems,
   role      = 'candidate',
   homeHref  = '/dashboard',
+  avatarUrl = null,
   children,
 }) {
   const [sidebarOpen,  setSidebarOpen]  = useState(false)
@@ -74,6 +75,7 @@ export default function AppShell({
         user={user}
         role={role}
         homeHref={homeHref}
+        avatarUrl={avatarUrl}
         sidebarWidth={desktopWidth}
         onMenuClick={() => setSidebarOpen((o) => !o)}
       />

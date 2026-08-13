@@ -6,6 +6,8 @@ import Image from 'next/image'
 import { useRouter, usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/browser'
 import Button from '@/components/ui/Button'
+import Avatar from '@/components/ui/Avatar'
+import { AVATAR_UPDATED_EVENT } from '@/lib/avatar-events'
 
 const NAV_ICONS = {
   Jobs: (
@@ -58,6 +60,8 @@ const navItems = [
       { label: 'Free Resume Builder',  href: '/ai-tools/resume-builder',  description: 'ATS-ready resumes — free, no watermarks' },
       { label: 'Resume Analyzer',      href: '/ai-tools/resume-analyzer', description: 'Instant ATS score & keyword gap analysis' },
       { label: 'Smart Job Search',     href: '/ai-tools/smart-job-search', description: 'AI-powered job matching for you' },
+      { label: 'Cover Letter',         href: '/ai-tools/cover-letter-builder', description: 'Tailored cover letters — free, no watermarks' },
+      { label: 'Salary Calculator',    href: '/ai-tools/salary-calculator', description: 'CTC to in-hand, old vs new regime compared' },
     ],
   },
   { label: 'Services', href: '/services/redesign' },
@@ -180,9 +184,9 @@ function DropdownMenu({ items, isOpen }) {
   )
 }
 
-function ProfileDropdown({ user, userRole, onSignOut }) {
+function ProfileDropdown({ user, userRole, avatarUrl, onSignOut }) {
   const [open, setOpen] = useState(false)
-  const [imgError, setImgError] = useState(false)
+  const [customAvatar, setCustomAvatar] = useState(avatarUrl)
   const ref = useRef(null)
   const pathname = usePathname()
 
@@ -196,15 +200,19 @@ function ProfileDropdown({ user, userRole, onSignOut }) {
 
   useEffect(() => setOpen(false), [pathname])
 
+  useEffect(() => setCustomAvatar(avatarUrl), [avatarUrl])
+
+  // Reflect a Settings-page avatar save immediately, without a page refresh.
+  useEffect(() => {
+    const handler = (e) => setCustomAvatar(e.detail?.avatarUrl ?? null)
+    window.addEventListener(AVATAR_UPDATED_EVENT, handler)
+    return () => window.removeEventListener(AVATAR_UPDATED_EVENT, handler)
+  }, [])
+
   const meta = user?.user_metadata || {}
-  const avatar = !imgError ? (meta.avatar_url || meta.picture) : null
+  // A custom upload wins over the OAuth-provider photo.
+  const avatar = customAvatar || meta.avatar_url || meta.picture || null
   const fullName = meta.full_name || meta.name || user?.email?.split('@')[0] || 'Account'
-  const initials = fullName
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
 
   const menuItems = ROLE_MENUS[userRole] || ROLE_MENUS.candidate
   const badge = ROLE_BADGE[userRole] || ROLE_BADGE.candidate
@@ -216,20 +224,7 @@ function ProfileDropdown({ user, userRole, onSignOut }) {
         className="flex items-center gap-2 rounded-full p-0.5 pr-2 bg-white/40 hover:bg-white/60 border border-white/60 shadow-sm transition-all"
         aria-label="Open profile menu"
       >
-        <span className="relative w-9 h-9 rounded-full overflow-hidden bg-linear-to-br from-blue-500 to-indigo-600 text-white text-xs font-semibold flex items-center justify-center ring-2 ring-white/70">
-          {avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={avatar}
-              alt={fullName}
-              referrerPolicy="no-referrer"
-              onError={() => setImgError(true)}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <span>{initials || 'U'}</span>
-          )}
-        </span>
+        <Avatar src={avatar} name={fullName} size="nav" className="ring-2 ring-white/70" />
         <svg
           className={`w-3.5 h-3.5 text-gray-600 transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
           fill="none"
@@ -253,14 +248,7 @@ function ProfileDropdown({ user, userRole, onSignOut }) {
 
           {/* User header with role badge */}
           <div className="flex items-center gap-3 px-3 py-3 mb-1 rounded-xl bg-linear-to-br from-blue-50/60 to-indigo-50/60">
-            <span className="w-10 h-10 rounded-full overflow-hidden bg-linear-to-br from-blue-500 to-indigo-600 text-white text-sm font-semibold flex items-center justify-center shrink-0">
-              {avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatar} alt={fullName} referrerPolicy="no-referrer" className="w-full h-full object-cover" onError={() => setImgError(true)} />
-              ) : (
-                <span>{initials || 'U'}</span>
-              )}
-            </span>
+            <Avatar src={avatar} name={fullName} size="md" />
             <div className="min-w-0">
               <div className="text-sm font-semibold text-gray-900 truncate">{fullName}</div>
               <div className="text-xs text-gray-500 truncate">{user?.email}</div>
@@ -320,6 +308,7 @@ export default function Navbar() {
   const [overFooter, setOverFooter] = useState(false)
   const [user, setUser] = useState(null)
   const [userRole, setUserRole] = useState(null)
+  const [avatarUrl, setAvatarUrl] = useState(null)
   const [openDropdown, setOpenDropdown] = useState(null)
   const [mobileExpanded, setMobileExpanded] = useState(null)
   const dropdownTimeout = useRef(null)
@@ -348,18 +337,20 @@ export default function Navbar() {
     return () => observer.disconnect()
   }, [pathname])
 
-  // Fetch role from user_profiles after getting the auth user.
+  // Fetch role + avatar from user_profiles after getting the auth user.
   const fetchRole = async (authUser) => {
     if (!authUser) {
       setUserRole(null)
+      setAvatarUrl(null)
       return
     }
     const { data } = await supabase
       .from('user_profiles')
-      .select('role')
+      .select('role, avatar_url')
       .eq('id', authUser.id)
       .single()
     setUserRole(data?.role ?? 'candidate')
+    setAvatarUrl(data?.avatar_url ?? null)
   }
 
   useEffect(() => {
@@ -529,7 +520,7 @@ export default function Navbar() {
             {/* Desktop Auth */}
             <div className="hidden lg:flex items-center gap-3 shrink-0">
               {user ? (
-                <ProfileDropdown user={user} userRole={userRole} onSignOut={handleSignOut} />
+                <ProfileDropdown user={user} userRole={userRole} avatarUrl={avatarUrl} onSignOut={handleSignOut} />
               ) : (
                 <>
                   <Link
@@ -550,7 +541,7 @@ export default function Navbar() {
             {/* Mobile: Profile + Hamburger */}
             <div className="lg:hidden flex items-center gap-2">
               {user ? (
-                <ProfileDropdown user={user} userRole={userRole} onSignOut={handleSignOut} />
+                <ProfileDropdown user={user} userRole={userRole} avatarUrl={avatarUrl} onSignOut={handleSignOut} />
               ) : (
                 <>
                   <Button as={Link} href="/login/user" size="sm">Register</Button>

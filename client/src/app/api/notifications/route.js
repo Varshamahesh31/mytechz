@@ -9,14 +9,14 @@ export async function GET() {
 
     const { data, error } = await supabase
       .from('notifications')
-      .select('id, title, body, is_read, created_at')
+      .select('id, title, body, link, is_read, created_at')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .limit(20)
 
-    if (error) return NextResponse.json({ notifications: [] })
+    if (error) return NextResponse.json({ notifications: [], error: 'Failed to load notifications' }, { status: 500 })
     return NextResponse.json({ notifications: data ?? [] })
   } catch {
-    return NextResponse.json({ notifications: [] })
+    return NextResponse.json({ notifications: [], error: 'Failed to load notifications' }, { status: 500 })
   }
 }

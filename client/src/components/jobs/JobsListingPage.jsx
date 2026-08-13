@@ -306,6 +306,8 @@ export default function JobsListingPage({ pageConfig, initialJobs, initialFilter
         {/* Mobile filters bottom-sheet */}
         {filtersOpen && (
           <div className="lg:hidden fixed inset-0 z-50 flex items-end" role="dialog">
+            {/* Backdrop click-to-close is a mouse-only convenience; keyboard users already
+                have equivalent close paths via the visible "Close"/"Show results" buttons below. */}
             <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setFiltersOpen(false)} />
             <div className="relative w-full max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white shadow-2xl p-5 animate-[hero-fade-up_0.3s_ease-out]">
               <div className="flex items-center justify-between mb-4">
@@ -372,7 +374,7 @@ function FiltersPanel({ filters, setFilter }) {
   return (
     <div className="space-y-5 text-sm">
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Work mode</label>
+        <div className="block text-xs font-semibold text-slate-700 mb-1.5">Work mode</div>
         <div className="flex flex-wrap gap-1.5">
           {['remote', 'hybrid', 'onsite'].map(m => (
             <button key={m} onClick={() => setFilter({ work_mode: filters.work_mode === m ? '' : m })}
@@ -384,7 +386,7 @@ function FiltersPanel({ filters, setFilter }) {
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Job type</label>
+        <div className="block text-xs font-semibold text-slate-700 mb-1.5">Job type</div>
         <div className="flex flex-wrap gap-1.5">
           {['full_time', 'part_time', 'contract'].map(t => (
             <button key={t} onClick={() => setFilter({ job_type: filters.job_type === t ? '' : t })}
@@ -396,20 +398,22 @@ function FiltersPanel({ filters, setFilter }) {
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Experience (years)</label>
+        <div className="block text-xs font-semibold text-slate-700 mb-1.5">Experience (years)</div>
         <div className="flex gap-2">
           <input type="number" min={0} max={40} placeholder="Min" defaultValue={filters.exp_min || ''}
             onBlur={(e) => setFilter({ exp_min: e.target.value })}
+            aria-label="Minimum experience (years)"
             className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-900" />
           <input type="number" min={0} max={40} placeholder="Max" defaultValue={filters.exp_max || ''}
             onBlur={(e) => setFilter({ exp_max: e.target.value })}
+            aria-label="Maximum experience (years)"
             className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-900" />
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Min salary (₹/yr)</label>
-        <input type="number" min={0} step={50000}
+        <label htmlFor="jobs-filter-min-salary" className="block text-xs font-semibold text-slate-700 mb-1.5">Min salary (₹/yr)</label>
+        <input id="jobs-filter-min-salary" type="number" min={0} step={50000}
           placeholder="e.g. 1000000"
           defaultValue={filters.sal_min || ''}
           onBlur={(e) => setFilter({ sal_min: e.target.value })}

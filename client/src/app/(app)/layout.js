@@ -11,10 +11,10 @@ export default async function AppLayout({ children }) {
     redirect('/login')
   }
 
-  // Fetch role so sidebar/navbar always matches who is logged in
+  // Fetch role + avatar so sidebar/navbar always matches who is logged in
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('role')
+    .select('role, avatar_url')
     .eq('id', user.id)
     .single()
 
@@ -22,7 +22,7 @@ export default async function AppLayout({ children }) {
   const { nav, homeHref } = getNavForRole(role)
 
   return (
-    <AppShell user={user} navItems={nav} role={role} homeHref={homeHref}>
+    <AppShell user={user} navItems={nav} role={role} homeHref={homeHref} avatarUrl={profile?.avatar_url}>
       {children}
     </AppShell>
   )

@@ -20,7 +20,11 @@ async function countRows(supabase, table, column, value) {
 export default async function AdminDashboardPage() {
   const supabase = await createClient()
 
-  const [totalUsers, candidates, recruiters, admins, whitelisted, platform] = await Promise.all([
+  // `_whitelisted` (admin_whitelist row count) is fetched but not shown on
+  // any stat card below — kept here rather than dropping the query, in case
+  // a "Whitelisted Admins" card was intended; adding one is a UI decision
+  // left for a follow-up rather than assumed here.
+  const [totalUsers, candidates, recruiters, admins, _whitelisted, platform] = await Promise.all([
     countRows(supabase, 'user_profiles'),
     countRows(supabase, 'user_profiles', 'role', 'candidate'),
     countRows(supabase, 'user_profiles', 'role', 'recruiter'),

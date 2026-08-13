@@ -85,10 +85,11 @@ export default function ResumeInput({ onAnalyze, loading = false }) {
       {/* Job Description / Target Role — at least one is required */}
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+          <label htmlFor="rank-checker-job-desc" className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
             Job Description
           </label>
           <textarea
+            id="rank-checker-job-desc"
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
             placeholder="Paste the job description to compare against..."
@@ -98,10 +99,11 @@ export default function ResumeInput({ onAnalyze, loading = false }) {
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+          <label htmlFor="rank-checker-target-role" className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
             Target Role
           </label>
           <input
+            id="rank-checker-target-role"
             type="text"
             value={targetRole}
             onChange={(e) => setTargetRole(e.target.value)}

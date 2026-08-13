@@ -120,7 +120,7 @@ describe('analyzeResumeATS', () => {
       expect(entries.length).toBeGreaterThan(0)
 
       // Each entry should have jdCount and resumeCount
-      for (const [keyword, counts] of entries) {
+      for (const [, counts] of entries) {
         expect(typeof counts.jdCount).toBe('number')
         expect(typeof counts.resumeCount).toBe('number')
       }
@@ -199,7 +199,6 @@ describe('analyzeResumeATS', () => {
 
       if (result.missingKeywords.length >= 2) {
         const highPriority = result.missingKeywords.filter((k) => k.priority === 'high')
-        const lowPriority = result.missingKeywords.filter((k) => k.priority === 'low')
         // High priority should come first (index < 5)
         expect(highPriority.length).toBeLessThanOrEqual(5)
       }
@@ -248,7 +247,6 @@ describe('analyzeResumeATS', () => {
       })
 
       const allHard = [...result.keywords.hardSkills.matched, ...result.keywords.hardSkills.missing]
-      const allSoft = [...result.keywords.softSkills.matched, ...result.keywords.softSkills.missing]
 
       // React, TypeScript, HTML, CSS should be hard skills
       expect(allHard.length).toBeGreaterThan(0)
@@ -261,11 +259,6 @@ describe('analyzeResumeATS', () => {
       })
 
       const allSoft = [...result.keywords.softSkills.matched, ...result.keywords.softSkills.missing]
-      // "collaboration" or "communication" should be classified as soft
-      const softTerms = allSoft.map((s) => s.toLowerCase())
-      const hasSoftTerm = softTerms.some((t) =>
-        t.includes('collaboration') || t.includes('communication') || t.includes('agile')
-      )
       // If the JD mentions collaboration/communication, they should be soft skills
       expect(allSoft.length + result.keywords.hardSkills.matched.length + result.keywords.hardSkills.missing.length).toBeGreaterThan(0)
     })
@@ -423,17 +416,11 @@ describe('analyzeResumeATS', () => {
       expect(result.keywords.matched.some((k) => k.includes('machine learning'))).toBe(true)
     })
 
-    it('does not falsely match bigrams from unrelated words', () => {
-      // "machine" and "learning" separate should not match "machine learning"
-      const result = analyzeResumeATS({
-        resumeText: GOOD_RESUME + '\nI used a machine for testing. Learning is important.',
-        targetRole: 'data scientist',
-      })
-      // "machine learning" as a bigram should NOT be in matched
-      // (they appear in separate sentences, not as a phrase)
-      // However, includes() check may match — this tests the rule engine's includes-based matching
-      // The current engine uses resumeLower.includes(kw), so this WILL match
-      // This is a known limitation documented in the plan
-    })
+    it.todo(
+      'does not falsely match bigrams from unrelated words — known limitation: ' +
+      'the engine matches via resumeLower.includes(kw), so "machine" and "learning" ' +
+      'appearing in separate sentences can still register as the "machine learning" ' +
+      'bigram. No assertion here yet; documented in the plan rather than asserted.'
+    )
   })
 })

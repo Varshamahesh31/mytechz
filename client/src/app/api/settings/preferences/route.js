@@ -18,11 +18,12 @@ const EDITABLE = [
   'preferred_roles', 'preferred_locations', 'work_mode', 'employment_type',
   'notify_job_alerts', 'notify_application_updates', 'notify_saved_job_reminders',
   'notify_profile_reminders', 'notify_product_updates',
-  'email_notifications_enabled', 'in_app_notifications_enabled',
+  'email_notifications_enabled', 'in_app_notifications_enabled', 'notify_frequency',
 ]
 
 const WORK_MODES = ['remote', 'hybrid', 'onsite']
 const EMPLOYMENT_TYPES = ['full-time', 'part-time', 'internship', 'contract']
+const FREQUENCIES = ['instant', 'daily', 'weekly']
 
 const DEFAULTS = {
   profile_public: true, show_email: false, show_phone: false, searchable: true,
@@ -30,6 +31,7 @@ const DEFAULTS = {
   notify_job_alerts: true, notify_application_updates: true, notify_saved_job_reminders: true,
   notify_profile_reminders: true, notify_product_updates: false,
   email_notifications_enabled: true, in_app_notifications_enabled: true,
+  notify_frequency: 'instant',
 }
 
 export async function GET() {
@@ -57,6 +59,9 @@ function validate(values) {
   }
   if ('employment_type' in values && values.employment_type !== null && !EMPLOYMENT_TYPES.includes(values.employment_type)) {
     errors.employment_type = `Must be one of: ${EMPLOYMENT_TYPES.join(', ')}`
+  }
+  if ('notify_frequency' in values && !FREQUENCIES.includes(values.notify_frequency)) {
+    errors.notify_frequency = `Must be one of: ${FREQUENCIES.join(', ')}`
   }
   for (const key of ['preferred_roles', 'preferred_locations']) {
     if (key in values && !Array.isArray(values[key])) {

@@ -41,6 +41,19 @@ export async function POST(request) {
 
     const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(path)
 
+    // Best-effort cleanup of the previous file(s) so replacing a photo doesn't
+    // leave orphaned objects in Storage forever. Never blocks or fails the
+    // save — the new URL is already committed above the point this can fail.
+    try {
+      const { data: files } = await supabase.storage.from('avatars').list(user.id)
+      const stale = (files || []).filter((f) => `${user.id}/${f.name}` !== path)
+      if (stale.length) {
+        await supabase.storage.from('avatars').remove(stale.map((f) => `${user.id}/${f.name}`))
+      }
+    } catch (cleanupErr) {
+      console.error('[settings/avatar] stale file cleanup failed:', cleanupErr)
+    }
+
     const { data: profile, error: dbError } = await supabase
       .from('user_profiles')
       .update({ avatar_url: publicUrl, updated_at: new Date().toISOString() })

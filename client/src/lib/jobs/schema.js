@@ -25,10 +25,6 @@ function pushErr(errors, key, msg) {
   if (!errors[key]) errors[key] = msg
 }
 
-function isEmpty(v) {
-  return v == null || v === '' || (Array.isArray(v) && v.length === 0)
-}
-
 function num(v) {
   if (v === '' || v == null) return null
   const n = Number(v)

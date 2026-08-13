@@ -1,8 +1,10 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getAdminClient } from '@/lib/supabase/admin'
+import { dispatchJobNotifications } from '@/lib/notifications/dispatch'
 
 const ALLOWED_NEXT_STATUSES = new Set(['active', 'pending_approval', 'closed', 'rejected'])
 
@@ -32,9 +34,12 @@ export async function adminUpdateJobStatusAction({ jobId, status }) {
   const updates = { status }
   if (status === 'active') updates.posted_at = new Date().toISOString()
 
-  // Fetch category before update so we can revalidate the right listing page.
+  // Fetch category + previous status before update: revalidation needs the
+  // category/slug, and the notification dispatch below must only fire on a
+  // genuine draft/pending → active transition, not on an already-active job
+  // being touched for an unrelated reason.
   const { data: job } = await admin
-    .from('jobs').select('category, slug').eq('id', jobId).maybeSingle()
+    .from('jobs').select('category, slug, status').eq('id', jobId).maybeSingle()
 
   const { error } = await admin.from('jobs').update(updates).eq('id', jobId)
   if (error) return { ok: false, error: error.message }
@@ -46,6 +51,11 @@ export async function adminUpdateJobStatusAction({ jobId, status }) {
     revalidatePath(`/jobs/${job.category}`)
     if (job.slug) revalidatePath(`/jobs/${job.category}/${job.slug}`)
   }
+
+  if (status === 'active' && job?.status !== 'active') {
+    after(() => dispatchJobNotifications(jobId))
+  }
+
   return { ok: true }
 }
 

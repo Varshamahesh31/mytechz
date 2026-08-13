@@ -64,6 +64,9 @@ function SkillsEditor({ skills, onChange }) {
 
   return (
     <div className="space-y-3">
+      {/* Mouse-only convenience: extends the click target to the padding around the tags.
+          The actual control is the <input> below, which is already independently
+          reachable and operable via Tab/keyboard, so no keyboard handler is needed here. */}
       <div
         onClick={() => inputRef.current?.focus()}
         className="flex flex-wrap items-center gap-2 min-h-[2.75rem] p-2 rounded-xl border border-gray-300 bg-white cursor-text focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent transition-all"

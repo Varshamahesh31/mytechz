@@ -1,8 +1,10 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { validateJobInput, toJobRow } from '@/lib/jobs/schema'
+import { dispatchJobNotifications } from '@/lib/notifications/dispatch'
 
 // Resolve / create a `companies` row by name for this recruiter.
 // Returns { id, name, verified } so the caller knows whether the recruiter
@@ -100,6 +102,13 @@ export async function createJobAction(payload) {
   if (data?.category) {
     revalidatePath(`/jobs/${data.category}`)
     revalidatePath(`/jobs/${data.category}/${data.slug}`)
+  }
+
+  // A verified recruiter's post is live immediately (status === 'active') —
+  // fan out job-alert notifications after the response is sent, so this
+  // never slows down the recruiter's own request.
+  if (status === 'active' && data?.id) {
+    after(() => dispatchJobNotifications(data.id))
   }
 
   return {

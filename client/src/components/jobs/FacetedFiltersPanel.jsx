@@ -112,6 +112,8 @@ function FilterModal({ title, options, selected, onToggle, onClose }) {
 
   return createPortal(
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+      {/* Backdrop click-to-close is a mouse-only convenience; keyboard users already
+          have an equivalent close path via the visible, focusable "Close" button below. */}
       <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
       <div className="relative w-full max-w-4xl max-h-[80vh] flex flex-col bg-white rounded-2xl shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">

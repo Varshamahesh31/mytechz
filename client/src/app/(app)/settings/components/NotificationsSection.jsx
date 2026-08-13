@@ -1,8 +1,15 @@
 'use client'
 
 import SectionCard from '@/app/(app)/profile/components/shared/SectionCard'
+import { SelectInput } from '@/app/(app)/profile/components/shared/Fields'
 import Switch from '@/components/ui/Switch'
 import useInstantPreferences from '../hooks/useInstantPreferences'
+
+const FREQUENCIES = [
+  { value: 'instant', label: 'Instant — as soon as a job is posted' },
+  { value: 'daily', label: 'Daily digest' },
+  { value: 'weekly', label: 'Weekly digest' },
+]
 
 const ICON = (
   <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
@@ -23,6 +30,17 @@ export default function NotificationsSection({ initialSettings }) {
           checked={settings.notify_job_alerts}
           onChange={(v) => update('notify_job_alerts', v)}
         />
+        {settings.notify_job_alerts && (
+          <div className="py-3">
+            <SelectInput
+              label="Alert frequency"
+              hint="How often job alert emails are sent — in-app notifications are always instant."
+              options={FREQUENCIES}
+              value={settings.notify_frequency}
+              onChange={(e) => update('notify_frequency', e.target.value)}
+            />
+          </div>
+        )}
         <Switch
           label="Application status updates"
           description="When a recruiter updates the status of your application."
